@@ -1,7 +1,7 @@
 // swift-interface-format-version: 1.0
-// swift-compiler-version: Apple Swift version 6.4 (swiftlang-6.4.0.34.1 clang-2100.3.34.1)
+// swift-compiler-version: Apple Swift version 6.4.2 (swiftlang-6.4.2.1.9 clang-2100.4.1.1)
 // swift-module-flags: -target arm64-apple-ios15.0 -enable-objc-interop -enable-library-evolution -language-mode 6 -O -enable-experimental-feature DebugDescriptionMacro -module-name IdsvrHaapiUIKit
-// swift-module-flags-ignorable: -no-verify-emitted-module-interface -formal-cxx-interoperability-mode=off -interface-compiler-version 6.4
+// swift-module-flags-ignorable: -no-verify-emitted-module-interface -formal-cxx-interoperability-mode=off -interface-compiler-version 6.4.2
 import AuthenticationServices
 import Combine
 import CommonCrypto
@@ -298,10 +298,13 @@ public struct GenericRepresentationStep : IdsvrHaapiUIKit::HaapiRepresentation {
   @_Concurrency::MainActor @preconcurrency override public func apply(style: IdsvrHaapiUIKit::WebAuthnViewControllerStyle)
 }
 extension IdsvrHaapiUIKit::WebAuthnViewController : AuthenticationServices::ASAuthorizationControllerDelegate {
+  @available(*, deprecated, message: "WebAuthnOperationRunner runs the operation; the UI Kit no longer calls this.")
   @_Concurrency::MainActor @preconcurrency @objc dynamic public func authorizationController(controller: AuthenticationServices::ASAuthorizationController, didCompleteWithError error: any Swift::Error)
+  @available(*, deprecated, message: "WebAuthnOperationRunner runs the operation; the UI Kit no longer calls this.")
   @_Concurrency::MainActor @preconcurrency @objc dynamic public func authorizationController(controller: AuthenticationServices::ASAuthorizationController, didCompleteWithAuthorization authorization: AuthenticationServices::ASAuthorization)
 }
 extension IdsvrHaapiUIKit::WebAuthnViewController : AuthenticationServices::ASAuthorizationControllerPresentationContextProviding {
+  @available(*, deprecated, message: "WebAuthnOperationRunner runs the operation; the UI Kit no longer calls this.")
   @_Concurrency::MainActor @preconcurrency @objc dynamic public func presentationAnchor(for controller: AuthenticationServices::ASAuthorizationController) -> AuthenticationServices::ASPresentationAnchor
 }
 @_Concurrency::MainActor public protocol HaapiUIViewController : UIKit::UIViewController {
@@ -319,16 +322,111 @@ extension IdsvrHaapiUIKit::WebAuthnViewController : AuthenticationServices::ASAu
   @_Concurrency::MainActor func preSelect(selectorItemModel: any IdsvrHaapiUIKit::SelectorItemInteractionActionModel, closure: @escaping (Swift::Bool) -> Swift::Void)
   @_Concurrency::MainActor func preFollow(linkItemModel: any IdsvrHaapiUIKit::LinkItemModel, closure: @escaping (Swift::Bool) -> Swift::Void)
 }
-@objc @_Concurrency::MainActor final public class HaapiFlowViewModel : ObjectiveC::NSObject, Combine::ObservableObject {
+@objc @_hasMissingDesignatedInitializers @_Concurrency::MainActor final public class HaapiFlowViewModel : ObjectiveC::NSObject, Combine::ObservableObject {
+  @_Concurrency::MainActor final public var clientOperationHandler: (any IdsvrHaapiUIKit::ClientOperationHandler)? {
+    get
+    set
+  }
+  @_Concurrency::MainActor convenience public init(haapiUIKitConfiguration: IdsvrHaapiUIKit::HaapiUIKitConfiguration)
   @_Concurrency::MainActor convenience public init(haapiUIKitApplication: any IdsvrHaapiUIKit::HaapiUIKitApplication) throws
   @_Concurrency::MainActor public init(haapiUIKitConfiguration: IdsvrHaapiUIKit::HaapiUIKitConfiguration, dataMapper: any IdsvrHaapiUIKit::DataMapper, oAuthDataMapper: any IdsvrHaapiUIKit::OAuthDataMapper = OAuthDataMapperBuilder().build()) throws
   @objc deinit
+  @Combine::Published<Swift::Bool> @_projectedValueProperty($isLoading) @_Concurrency::MainActor final public var isLoading: Swift::Bool {
+    get
+  }
+  @_Concurrency::MainActor final public var $isLoading: Combine::Published<Swift::Bool>.Combine::Publisher {
+    get
+  }
+  @Combine::Published<(any IdsvrHaapiUIKit::UIModel)?> @_projectedValueProperty($uiModel) @_Concurrency::MainActor final public var uiModel: (any IdsvrHaapiUIKit::UIModel)? {
+    get
+  }
+  @_Concurrency::MainActor final public var $uiModel: Combine::Published<(any IdsvrHaapiUIKit::UIModel)?>.Combine::Publisher {
+    get
+  }
+  @Combine::Published<(any Swift::Error)?> @_projectedValueProperty($error) @_Concurrency::MainActor final public var error: (any Swift::Error)? {
+    get
+  }
+  @_Concurrency::MainActor final public var $error: Combine::Published<(any Swift::Error)?>.Combine::Publisher {
+    get
+  }
+  @Combine::Published<(any IdsvrHaapiUIKit::OAuthModel)?> @_projectedValueProperty($oAuthModel) @_Concurrency::MainActor final public var oAuthModel: (any IdsvrHaapiUIKit::OAuthModel)? {
+    get
+  }
+  @_Concurrency::MainActor final public var $oAuthModel: Combine::Published<(any IdsvrHaapiUIKit::OAuthModel)?>.Combine::Publisher {
+    get
+  }
+  @_Concurrency::MainActor final public var isAutoPollingEnabled: Swift::Bool {
+    get
+    set
+  }
   @_Concurrency::MainActor final public func start() async
   @_Concurrency::MainActor final public func submit(form: IdsvrHaapiUIKit::FormActionModel, parameters: [Swift::String : any Swift::Sendable]) async
   @_Concurrency::MainActor final public func followLink(_ link: IdsvrHaapiUIKit::Link) async
+  @_Concurrency::MainActor final public func select(selectorActionModel: IdsvrHaapiUIKit::SelectorActionModel)
   @_Concurrency::MainActor final public func fetchAccessToken(authorizationCode: Swift::String, additionalParameters: [Swift::String : Swift::String]? = nil) async
   @_Concurrency::MainActor final public func refreshAccessToken(refreshToken: Swift::String, additionalParameters: [Swift::String : Swift::String]? = nil) async
+  @_Concurrency::MainActor final public func close()
   public typealias ObjectWillChangePublisher = Combine::ObservableObjectPublisher
+}
+extension IdsvrHaapiUIKit::HaapiFlowViewModel : IdsvrHaapiUIKit::HaapiFlowDeepLinkable {
+  @_Concurrency::MainActor final public func canHandleUrl(_ url: Foundation::URL) -> Swift::Bool
+  @_Concurrency::MainActor final public func handleUrl(_ url: Foundation::URL) async
+}
+@_Concurrency::MainActor public protocol ClientOperationHandler {
+  @_Concurrency::MainActor func open(_ request: IdsvrHaapiUIKit::ClientOperationRequest) async throws -> Foundation::URL?
+}
+public struct ClientOperationRequest : Swift::Sendable {
+  public enum Kind : Swift::Sendable, Swift::Equatable {
+    case externalBrowser
+    case bankId
+    public static func == (a: IdsvrHaapiUIKit::ClientOperationRequest.IdsvrHaapiUIKit::Kind, b: IdsvrHaapiUIKit::ClientOperationRequest.IdsvrHaapiUIKit::Kind) -> Swift::Bool
+    public func hash(into hasher: inout Swift::Hasher)
+    public var hashValue: Swift::Int {
+      get
+    }
+  }
+  public enum Presentation : Swift::Sendable, Swift::Equatable {
+    case inAppSession(callbackScheme: Swift::String)
+    case externalApp
+    public static func == (a: IdsvrHaapiUIKit::ClientOperationRequest.IdsvrHaapiUIKit::Presentation, b: IdsvrHaapiUIKit::ClientOperationRequest.IdsvrHaapiUIKit::Presentation) -> Swift::Bool
+  }
+  public let operation: any IdsvrHaapiUIKit::UIOperationModel
+  public let kind: IdsvrHaapiUIKit::ClientOperationRequest.IdsvrHaapiUIKit::Kind
+  public let url: Foundation::URL
+  public let presentation: IdsvrHaapiUIKit::ClientOperationRequest.IdsvrHaapiUIKit::Presentation
+  public init(operation: any IdsvrHaapiUIKit::UIOperationModel, kind: IdsvrHaapiUIKit::ClientOperationRequest.IdsvrHaapiUIKit::Kind, url: Foundation::URL, presentation: IdsvrHaapiUIKit::ClientOperationRequest.IdsvrHaapiUIKit::Presentation)
+}
+extension IdsvrHaapiUIKit::ClientOperationRequest : Swift::CustomStringConvertible, Swift::CustomDebugStringConvertible, Swift::CustomReflectable {
+  public var description: Swift::String {
+    get
+  }
+  public var debugDescription: Swift::String {
+    get
+  }
+  public var customMirror: Swift::Mirror {
+    get
+  }
+}
+@_hasMissingDesignatedInitializers @_Concurrency::MainActor final public class DefaultClientOperationHandler : IdsvrHaapiUIKit::ClientOperationHandler {
+  @_Concurrency::MainActor convenience public init()
+  @_Concurrency::MainActor convenience public init(presentationAnchor: @escaping @_Concurrency::MainActor @Sendable () -> AuthenticationServices::ASPresentationAnchor?)
+  @_Concurrency::MainActor final public func open(_ request: IdsvrHaapiUIKit::ClientOperationRequest) async throws -> Foundation::URL?
+  @objc deinit
+}
+public enum WebAuthnAttachment : Swift::Sendable, Swift::Equatable {
+  case platform
+  case crossPlatform
+  public static func == (a: IdsvrHaapiUIKit::WebAuthnAttachment, b: IdsvrHaapiUIKit::WebAuthnAttachment) -> Swift::Bool
+  public func hash(into hasher: inout Swift::Hasher)
+  public var hashValue: Swift::Int {
+    get
+  }
+}
+@_hasMissingDesignatedInitializers @_Concurrency::MainActor final public class WebAuthnOperationRunner {
+  @_Concurrency::MainActor convenience public init()
+  @_Concurrency::MainActor convenience public init(presentationAnchor: @escaping @_Concurrency::MainActor @Sendable () -> AuthenticationServices::ASPresentationAnchor?)
+  @_Concurrency::MainActor final public func parameters(for step: any IdsvrHaapiUIKit::WebAuthnOperationModel, using attachment: IdsvrHaapiUIKit::WebAuthnAttachment) async throws -> [Swift::String : any Swift::Sendable]
+  @objc deinit
 }
 @_inheritsConvenienceInitializers @_Concurrency::MainActor @preconcurrency open class BankIdViewController : IdsvrHaapiUIKit::BaseViewController<any IdsvrHaapiUIKit::BankIdModel, IdsvrHaapiUIKit::BankIdViewControllerStyle>, IdsvrHaapiUIKit::PollingModelUpdatable {
   @_Concurrency::MainActor @preconcurrency public var bankIdImageView: UIKit::UIImageView {
@@ -438,6 +536,7 @@ public typealias UIModelFactory = @Sendable (any IdsvrHaapiUIKit::HaapiResponse)
 public typealias OAuthModelFactory = @Sendable (any IdsvrHaapiUIKit::OAuthResponse) throws -> any IdsvrHaapiUIKit::OAuthModel
 public class DataMapperBuilder {
   public init(redirectTo: Swift::String, autoPollingDuration: Foundation::TimeInterval, authSelectionPresentation: IdsvrHaapiUIKit::AuthenticatorSelectionPresentation)
+  convenience public init(haapiUIKitConfiguration: IdsvrHaapiUIKit::HaapiUIKitConfiguration)
   public func customize<T>(modelType: T.Type, handler: @escaping IdsvrHaapiUIKit::UIModelFactory) -> IdsvrHaapiUIKit::DataMapperBuilder where T : IdsvrHaapiUIKit::HaapiResponse
   public func build() -> any IdsvrHaapiUIKit::DataMapper
   @objc deinit
@@ -467,10 +566,22 @@ public protocol OAuthDataMapper : Swift::Sendable {
 @objc @_hasMissingDesignatedInitializers final public class Metadata : ObjectiveC::NSObject, Swift::Codable, Swift::Sendable {
   final public let templateArea: Swift::String?
   final public let viewName: Swift::String?
+  final public let viewData: IdsvrHaapiUIKit::ViewData?
+  public init(from decoder: any Swift::Decoder) throws
+  final public func encode(to encoder: any Swift::Encoder) throws
   @objc override final public func isEqual(_ object: Any?) -> Swift::Bool
   @objc deinit
-  final public func encode(to encoder: any Swift::Encoder) throws
+}
+public struct ViewData : Swift::Codable, Swift::Equatable, Swift::Sendable {
+  public let messages: [Swift::String : Swift::String]
+  public let rawJsonString: Swift::String
+  public func string(forKey key: Swift::String) -> Swift::String?
+  public func bool(forKey key: Swift::String) -> Swift::Bool?
+  public func int(forKey key: Swift::String) -> Swift::Int?
+  public func double(forKey key: Swift::String) -> Swift::Double?
   public init(from decoder: any Swift::Decoder) throws
+  public func encode(to encoder: any Swift::Encoder) throws
+  public static func == (lhs: IdsvrHaapiUIKit::ViewData, rhs: IdsvrHaapiUIKit::ViewData) -> Swift::Bool
 }
 public enum PresentationMode : Swift::Sendable {
   case modal
@@ -1552,6 +1663,9 @@ public protocol ClientOperationStep : IdsvrHaapiUIKit::HaapiRepresentation {
   @objc deinit
 }
 public struct HaapiUIKitConfiguration : Swift::Sendable {
+  public let haapiConfiguration: IdsvrHaapiUIKit::HaapiConfiguration
+  public let autoPollingDuration: Foundation::TimeInterval
+  public let authenticationSelectionPresentation: IdsvrHaapiUIKit::AuthenticatorSelectionPresentation
 }
 public class HaapiUIKitConfigurationBuilder {
   public init(clientId: Swift::String, baseUrl: Foundation::URL, tokenEndpointUrl: Foundation::URL, authorizationEndpointUrl: Foundation::URL, appRedirect: Swift::String)
@@ -1653,10 +1767,18 @@ public typealias OAuthLifecycleResultListener = IdsvrHaapiUIKit::HaapiFlowResult
 @_hasMissingDesignatedInitializers public class OAuthLifecycle {
   @available(*, deprecated, message: "This function will not be supported in the next major version. Please use async refreshToken")
   public static func refreshToken(refreshToken: Swift::String, haapiUIKitApplication: any IdsvrHaapiUIKit::HaapiUIKitApplication, lifecycleResultListener: any IdsvrHaapiUIKit::HaapiFlowResult, additionalParameters: [Swift::String : Swift::String]? = nil)
-  public static func refreshToken(_ refreshToken: Swift::String, haapiUIKitApplication: any IdsvrHaapiUIKit::HaapiUIKitApplication, additionalParameters: [Swift::String : Swift::String]? = nil) async throws -> any IdsvrHaapiUIKit::OAuthModel
-  public static func revokeAccessToken(_ accessToken: Swift::String, haapiUIKitConfiguration: IdsvrHaapiUIKit::HaapiUIKitConfiguration) async throws
-  public static func revokeRefreshToken(_ refreshToken: Swift::String, haapiUIKitConfiguration: IdsvrHaapiUIKit::HaapiUIKitConfiguration) async throws
-  public static func dpop(forAccessToken accessToken: Swift::String, haapiUIKitConfiguration: IdsvrHaapiUIKit::HaapiUIKitConfiguration) async throws -> IdsvrHaapiUIKit::Dpop?
+  #if compiler(>=5.3) && $AsyncExecutionBehaviorAttributes
+  @concurrent public static func refreshToken(_ refreshToken: Swift::String, haapiUIKitApplication: any IdsvrHaapiUIKit::HaapiUIKitApplication, additionalParameters: [Swift::String : Swift::String]? = nil) async throws -> any IdsvrHaapiUIKit::OAuthModel
+  #endif
+  #if compiler(>=5.3) && $AsyncExecutionBehaviorAttributes
+  @concurrent public static func revokeAccessToken(_ accessToken: Swift::String, haapiUIKitConfiguration: IdsvrHaapiUIKit::HaapiUIKitConfiguration) async throws
+  #endif
+  #if compiler(>=5.3) && $AsyncExecutionBehaviorAttributes
+  @concurrent public static func revokeRefreshToken(_ refreshToken: Swift::String, haapiUIKitConfiguration: IdsvrHaapiUIKit::HaapiUIKitConfiguration) async throws
+  #endif
+  #if compiler(>=5.3) && $AsyncExecutionBehaviorAttributes
+  @concurrent public static func dpop(forAccessToken accessToken: Swift::String, haapiUIKitConfiguration: IdsvrHaapiUIKit::HaapiUIKitConfiguration) async throws -> IdsvrHaapiUIKit::Dpop?
+  #endif
   @objc deinit
 }
 @frozen public enum ClientOperationName : Swift::Codable, Swift::Equatable {
@@ -1840,6 +1962,8 @@ extension Combine::Publisher where Self.Failure == Swift::Never {
 public enum HaapiModel {
   public enum ContentFactory {
     public static func metadata(templateArea: Swift::String?, viewName: Swift::String?) -> IdsvrHaapiUIKit::Metadata?
+    public static func metadata(templateArea: Swift::String?, viewName: Swift::String?, viewData: IdsvrHaapiUIKit::ViewData?) -> IdsvrHaapiUIKit::Metadata?
+    public static func viewData(rawJsonString: Swift::String) -> IdsvrHaapiUIKit::ViewData?
     public static func message(key: Swift::String?, literal: Swift::String) -> IdsvrHaapiUIKit::Message
     public static func userMessage(text: IdsvrHaapiUIKit::Message, classList: [Swift::String]) -> IdsvrHaapiUIKit::UserMessage
   }
@@ -2024,6 +2148,8 @@ public enum HaapiUIKitError : Swift::Error {
   case unsupportedMap(objName: Swift::String, expectedObjName: Swift::String)
   case unsupported(cause: Swift::String)
   case other(_: any Swift::Error)
+  case clientOperation(_: IdsvrHaapiUIKit::ClientOperationError)
+  case webAuthn(_: IdsvrHaapiUIKit::WebAuthnError)
 }
 extension IdsvrHaapiUIKit::HaapiUIKitError : IdsvrHaapiUIKit::IdsvrError {
   public var failureReason: Swift::String {
@@ -2036,6 +2162,96 @@ extension IdsvrHaapiUIKit::HaapiUIKitError : IdsvrHaapiUIKit::IdsvrError {
     get
   }
   public var error: Swift::String {
+    get
+  }
+}
+public enum ClientOperationError : Swift::Error {
+  case cannotOpen(url: Foundation::URL)
+  case sessionFailed(cause: any Swift::Error)
+  case cancelled
+  case callbackUnusable(cause: any Swift::Error)
+}
+extension IdsvrHaapiUIKit::ClientOperationError {
+  public enum Code : Swift::String, Swift::Sendable {
+    case cannotOpen
+    case sessionFailed
+    case cancelled
+    case callbackUnusable
+    public init?(rawValue: Swift::String)
+    public typealias RawValue = Swift::String
+    public var rawValue: Swift::String {
+      get
+    }
+  }
+  public var code: IdsvrHaapiUIKit::ClientOperationError.IdsvrHaapiUIKit::Code {
+    get
+  }
+}
+extension IdsvrHaapiUIKit::ClientOperationError : Swift::CustomStringConvertible, Swift::CustomDebugStringConvertible, Swift::CustomReflectable {
+  public var description: Swift::String {
+    get
+  }
+  public var debugDescription: Swift::String {
+    get
+  }
+  public var customMirror: Swift::Mirror {
+    get
+  }
+}
+extension IdsvrHaapiUIKit::ClientOperationError : Foundation::LocalizedError, Swift::Equatable {
+  public static func == (lhs: IdsvrHaapiUIKit::ClientOperationError, rhs: IdsvrHaapiUIKit::ClientOperationError) -> Swift::Bool
+  public var errorDescription: Swift::String? {
+    get
+  }
+}
+public enum WebAuthnError : Swift::Error {
+  case cancelled
+  case noCredential
+  case notSupported(cause: (any Swift::Error)?)
+  case alreadyRegistered
+  case notAllowed(cause: any Swift::Error)
+  case attachmentNotOffered(IdsvrHaapiUIKit::WebAuthnAttachment)
+  case unsupportedStep
+  case credentialMismatch
+  case alreadyRunning
+  case failed(cause: any Swift::Error)
+}
+extension IdsvrHaapiUIKit::WebAuthnError {
+  public enum Code : Swift::String, Swift::Sendable {
+    case cancelled
+    case noCredential
+    case notSupported
+    case alreadyRegistered
+    case notAllowed
+    case attachmentNotOffered
+    case unsupportedStep
+    case credentialMismatch
+    case alreadyRunning
+    case failed
+    public init?(rawValue: Swift::String)
+    public typealias RawValue = Swift::String
+    public var rawValue: Swift::String {
+      get
+    }
+  }
+  public var code: IdsvrHaapiUIKit::WebAuthnError.IdsvrHaapiUIKit::Code {
+    get
+  }
+}
+extension IdsvrHaapiUIKit::WebAuthnError : Swift::CustomStringConvertible, Swift::CustomDebugStringConvertible, Swift::CustomReflectable {
+  public var description: Swift::String {
+    get
+  }
+  public var debugDescription: Swift::String {
+    get
+  }
+  public var customMirror: Swift::Mirror {
+    get
+  }
+}
+extension IdsvrHaapiUIKit::WebAuthnError : Foundation::LocalizedError, Swift::Equatable {
+  public static func == (lhs: IdsvrHaapiUIKit::WebAuthnError, rhs: IdsvrHaapiUIKit::WebAuthnError) -> Swift::Bool
+  public var errorDescription: Swift::String? {
     get
   }
 }
@@ -2345,6 +2561,12 @@ public protocol UIProblemModel : IdsvrHaapiUIKit::HaapiResponseTypeable {
 public protocol UIInteractionModel : IdsvrHaapiUIKit::HaapiResponseTypeable {
   var templateArea: Swift::String? { get }
   var viewName: Swift::String? { get }
+  var viewData: IdsvrHaapiUIKit::ViewData? { get }
+}
+extension IdsvrHaapiUIKit::UIInteractionModel {
+  public var viewData: IdsvrHaapiUIKit::ViewData? {
+    get
+  }
 }
 public protocol OAuthModel : IdsvrHaapiUIKit::UIModel {
 }
@@ -2418,6 +2640,9 @@ public enum HandleableProblemType : Swift::String, Swift::Codable, Swift::Sendab
   public var rawValue: Swift::String {
     get
   }
+  public var isCritical: Swift::Bool {
+    get
+  }
   public typealias AllCases = [IdsvrHaapiUIKit::HandleableProblemType]
   public typealias RawValue = Swift::String
   nonisolated public static var allCases: [IdsvrHaapiUIKit::HandleableProblemType] {
@@ -2425,6 +2650,11 @@ public enum HandleableProblemType : Swift::String, Swift::Codable, Swift::Sendab
   }
 }
 public protocol PollingOperationModel : IdsvrHaapiUIKit::UIOperationModel where Self.ErrorInteractionModelType == any IdsvrHaapiUIKit::FormModel, Self.InteractionModelType == any IdsvrHaapiUIKit::PollingModel {
+}
+extension IdsvrHaapiUIKit::PollingOperationModel {
+  public var isBankId: Swift::Bool {
+    get
+  }
 }
 public protocol FormOperationModel : IdsvrHaapiUIKit::UIOperationModel where Self.ErrorInteractionModelType == any IdsvrHaapiUIKit::UIInteractionModel, Self.InteractionModelType == any IdsvrHaapiUIKit::FormModel {
   var formActionModel: IdsvrHaapiUIKit::FormActionModel { get }
@@ -2439,6 +2669,14 @@ public protocol WebAuthnOperationModel : IdsvrHaapiUIKit::UIOperationModel where
   var actionModel: any IdsvrHaapiUIKit::RepresentationActionModel { get }
   var otherActions: [any IdsvrHaapiUIKit::UIInteractionModel] { get }
   var buildParametersWrapper: @Sendable (any IdsvrHaapiUIKit::WebAuthnOperationParametersModel) -> [Swift::String : any Swift::Sendable] { get }
+}
+extension IdsvrHaapiUIKit::WebAuthnOperationModel {
+  public var continueFormActionModel: IdsvrHaapiUIKit::FormActionModel? {
+    get
+  }
+  public var supportedAttachments: [IdsvrHaapiUIKit::WebAuthnAttachment] {
+    get
+  }
 }
 public protocol InfoMessageModel : Swift::CustomDebugStringConvertible, Swift::CustomStringConvertible, Swift::Sendable {
   var key: Swift::String? { get }
@@ -2521,6 +2759,9 @@ public protocol InteractionItemButtonModel : IdsvrHaapiUIKit::InteractionActionM
 public protocol InteractionItemTextContentModel : IdsvrHaapiUIKit::InteractionItemModel {
 }
 public struct InputTextConfiguration : Swift::Equatable, Swift::Sendable {
+  public let textContentType: UIKit::UITextContentType?
+  public let keyboardType: UIKit::UIKeyboardType
+  public let isSecureTextEntry: Swift::Bool
   public static func == (a: IdsvrHaapiUIKit::InputTextConfiguration, b: IdsvrHaapiUIKit::InputTextConfiguration) -> Swift::Bool
 }
 public protocol InteractionItemInputTextModel : IdsvrHaapiUIKit::InteractionErrorModel, IdsvrHaapiUIKit::InteractionItemModel, IdsvrHaapiUIKit::InteractionValueModel {
@@ -2741,7 +2982,10 @@ extension IdsvrHaapiUIKit::HaapiFlow : Swift::Sendable {}
 @available(iOS, introduced: 15.0, deprecated: 16.0, message: "Cannot be used in iOS 17. Use `HaapiFlowViewControllerRepresentable` instead.")
 extension IdsvrHaapiUIKit::HaapiFlowVCRepresentable : Swift::Sendable {}
 extension IdsvrHaapiUIKit::HaapiFlowViewControllerRepresentable : Swift::Sendable {}
-extension IdsvrHaapiUIKit::HaapiFlowViewModel : Swift::Sendable {}
+extension IdsvrHaapiUIKit::ClientOperationRequest.IdsvrHaapiUIKit::Kind : Swift::Hashable {}
+extension IdsvrHaapiUIKit::DefaultClientOperationHandler : Swift::Sendable {}
+extension IdsvrHaapiUIKit::WebAuthnAttachment : Swift::Hashable {}
+extension IdsvrHaapiUIKit::WebAuthnOperationRunner : Swift::Sendable {}
 extension IdsvrHaapiUIKit::PresentationMode : Swift::Equatable {}
 extension IdsvrHaapiUIKit::PresentationMode : Swift::Hashable {}
 extension IdsvrHaapiUIKit::AuthenticatorSelectionPresentation : Swift::Equatable {}
@@ -2786,6 +3030,12 @@ extension IdsvrHaapiUIKit::MimeTypes : Swift::RawRepresentable {}
 extension IdsvrHaapiUIKit::LogType : Swift::Equatable {}
 extension IdsvrHaapiUIKit::LogType : Swift::Hashable {}
 extension IdsvrHaapiUIKit::LogType : Swift::RawRepresentable {}
+extension IdsvrHaapiUIKit::ClientOperationError.IdsvrHaapiUIKit::Code : Swift::Equatable {}
+extension IdsvrHaapiUIKit::ClientOperationError.IdsvrHaapiUIKit::Code : Swift::Hashable {}
+extension IdsvrHaapiUIKit::ClientOperationError.IdsvrHaapiUIKit::Code : Swift::RawRepresentable {}
+extension IdsvrHaapiUIKit::WebAuthnError.IdsvrHaapiUIKit::Code : Swift::Equatable {}
+extension IdsvrHaapiUIKit::WebAuthnError.IdsvrHaapiUIKit::Code : Swift::Hashable {}
+extension IdsvrHaapiUIKit::WebAuthnError.IdsvrHaapiUIKit::Code : Swift::RawRepresentable {}
 extension IdsvrHaapiUIKit::UIKitFollowUpTag : Swift::Equatable {}
 extension IdsvrHaapiUIKit::UIKitFollowUpTag : Swift::Hashable {}
 extension IdsvrHaapiUIKit::UIKitFollowUpTag : Swift::RawRepresentable {}
