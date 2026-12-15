@@ -9,28 +9,38 @@ For information about the license of this software, refer to [legal.md](legal.md
 
 ## Installation
 
-### CocoaPods
-
-To integrate IdsvrHaapiUIKit into your Xcode project, include it in your `Podfile`:
-
-``` ruby
-platform :ios, '14.0'
-use_frameworks!
-
-target '<Your Target Name>' do
-    pod 'IdsvrHaapiUIKit'
-end
-```
-
-Then install it by running `pod install`. More documentation on using CocoaPods is found [here](https://cocoapods.org).
+Swift Package Manager is the recommended installation method. CocoaPods installs from the release tags of this repository.
 
 ### Swift Package Manager
 
-To integrate IdsvrHaapiUIKit using Swift Package Manager include the following dependency in your `Package.swift` file:
+Add the package to the dependencies in `Package.swift`, and the product to the target's dependencies:
 
 ``` swift
-.package(url: "https://github.com/curityio/ios-idsvr-haapi-ui-kit-dist")
+dependencies: [
+    .package(url: "https://github.com/curityio/ios-idsvr-haapi-ui-kit-dist", from: "5.8.0")
+]
+// ... and in the target's dependencies:
+.product(name: "IdsvrHaapiUIKit", package: "ios-idsvr-haapi-ui-kit-dist")
 ```
+
+In an Xcode project, add the package with **File > Add Package Dependencies**, using the rule **Up to Next Major Version** from 5.8.0.
+
+### CocoaPods
+
+Add the pod to the `Podfile`, installed from a release tag of this repository:
+
+``` ruby
+platform :ios, '15.0'
+use_frameworks!
+
+target '<Your Target Name>' do
+    pod 'IdsvrHaapiUIKit', :git => 'https://github.com/curityio/ios-idsvr-haapi-ui-kit-dist.git', :tag => '<version>'
+end
+```
+
+Replace `<version>` with a release tag from the [tags page](https://github.com/curityio/ios-idsvr-haapi-ui-kit-dist/tags), then run `pod install`. More documentation on using CocoaPods is found [here](https://cocoapods.org).
+
+The CocoaPods trunk stops at 5.8.0, so a pod declared without `:git` never installs a newer release. A tag pins one exact version, and `pod outdated` does not report new releases: update the tag by hand.
 
 ## HaapiUI Previewer (experimental)
 
@@ -55,11 +65,12 @@ the recommended, explicit form.
 ### CocoaPods
 
 ``` ruby
-pod 'IdsvrHaapiUIKit'
-pod 'IdsvrHaapiUIKitPreviewer'
+pod 'IdsvrHaapiUIKit', :git => 'https://github.com/curityio/ios-idsvr-haapi-ui-kit-dist.git', :tag => '<version>'
+pod 'IdsvrHaapiUIKitPreviewer', :git => 'https://github.com/curityio/ios-idsvr-haapi-ui-kit-dist.git', :tag => '<version>'
 ```
 
-The previewer pod is pinned to the exact SDK version it shipped with. Do **not** scope the pods to
+Declare both pods from the same tag: the previewer pod is pinned to the exact `IdsvrHaapiUIKit`
+version it shipped with, and the CocoaPods trunk has no release after 5.8.0. Do **not** scope the pods to
 specific build configurations (`:configurations => ['Debug']`) — the previewer is already empty in
 Release builds, and configuration scoping can break your Release link.
 
